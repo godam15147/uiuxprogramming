@@ -8,12 +8,12 @@
   --line: #d9deeb;
   --blue: #009DF4;
   --blue-hover: #0085D0;
-  --lavender: #edeaff;
-  --periwinkle: #8078ff;
-  --navy: #050632;
-  --lime: #cfff5e;
-  --danger: #b43147;
-  --success: #18734f;
+  --lavender: #E0F2FE;
+  --periwinkle: #38BDF8;
+  --navy: #17324D;
+  --lime: #7DD3FC;
+  --danger: #B43147;
+  --success: #18734F;
   --success-bg: #f2fbf6;
   --shadow: 0 18px 48px rgba(17, 31, 70, .07);
 }
@@ -67,7 +67,7 @@ p { color: var(--muted); }
 .header-inner { min-height: 78px; display: flex; align-items: center; gap: 36px; }
 .brand { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
 .brand img { display: block; width: 80px; height: auto; }
-.logo-dark {
+.brand img.logo-dark {
   display: none;
 }
 
@@ -153,6 +153,26 @@ p { color: var(--muted); }
 .how-list p { margin-bottom: 0; font-size: 14px; }
 
 .planner-card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); }
+
+.draft-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(750px, calc(100% - 32px));
+  margin: 20px auto 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.draft-notice p { margin: 0; }
+.draft-notice:has(p:empty) {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+}
+
 .progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0; border-bottom: 1px solid var(--line); list-style: none; }
 .progress-item { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 78px; border-right: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 700; }
 .progress-item:last-child { border-right: 0; }
@@ -293,8 +313,7 @@ p { color: var(--muted); }
 .main-nav a[aria-current="page"],
 .filter-button[aria-current="true"]{
   font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 6px;
+  text-decoration: none;
 }
 
 .archive-status { margin: 0 0 18px; color: var(--blue); font-size: 14px; font-weight: 700; }
@@ -381,6 +400,10 @@ p { color: var(--muted); }
 .site-footer { padding: 29px 0; border-top: 1px solid var(--line); background: var(--surface); }
 .site-footer .container { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .site-footer small { color: var(--muted); }
+.site-footer .brand img {
+  width: 100px;
+  height: auto;
+}
 
 body.dark { 
   color-scheme: dark; 
@@ -392,13 +415,13 @@ body.dark {
   --line: #315267; 
   --blue: #009DF4; 
   --blue-hover: #33B4FF; 
-  --lavender: #263357;
-  --periwinkle: #b2adff;
-  --navy: #050822;
-  --line: #d8ff77;
+  --lavender: #1B3548;
+  --periwinkle: #38BDF8;
+  --navy: #17324D;
+  --line: #7DD3FC;
   --danger: #ff9baa; 
   --success: #76dbaa;
-  --success-bg: #1c331c;
+  --success-bg: #15382E;
   --shadow: 0 18px 48px rgba(0, 0, 0, .25); }
 body.dark .hero { background: #17324D; }
 body.dark .button-primary, body.dark .progress-item.is-current span, body.dark .progress-item.is-done span { color: #082238; }
@@ -407,9 +430,12 @@ body.dark .field input[type="text"] { border-color: var(--line); }
 body.dark .brand img:not(.logo-dark) {
   display: none;
 }
-
 body.dark .brand img.logo-dark {
   display: block;
+}
+
+@media (max-width: 900px) {
+  .draft-notice{ flex-wrap: wrap;}
 }
 
 @media (max-width: 800px) {
@@ -509,9 +535,16 @@ body.dark .brand img.logo-dark {
     padding: 28px 18px 20px;
   }
 
-  main, .site-header{margin-left: 250px;}
+  main, .site-footer{margin-left: 250px;}
 
-  .brand img{width: 164px; filter: invert(1);}
+  .site-header .brand img {width: 100px;}
+  .site-header .brand img:not(.logo-dark) {
+  display: none;
+  }
+
+  .site-header .brand img.logo-dark {
+  display: block;
+  }
 
   .sidebar-cta{
     display: flex;
@@ -540,14 +573,14 @@ body.dark .brand img.logo-dark {
   }
 
   .main-nav a:hover{
-    background: #30336e;
+    background: #1B3548;
     color: #FFFFFF;
   }
 
   .main-nav a.is-current{
-    background: #393b87;
+    background: #244A63;
     color: #FFFFFF;
-    box-shadow: inset 3ps 0 0 var(--lime);
+    box-shadow: inset 3px 0 0 var(--lime);
   }
 }
 
@@ -568,7 +601,7 @@ body.dark .brand img.logo-dark {
 
   .main-nav ul{
     display: grid;
-    grid-template-columns: 1ft;
+    grid-template-columns: 1fr;
     gap: 8px;
     padding-top: 10px;
   }
