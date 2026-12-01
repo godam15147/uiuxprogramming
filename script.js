@@ -40,7 +40,7 @@ function readPlans() {
         id: plan.id,
         title: plan.title.slice(0, 60),
         nickname: typeof plan.nickname === "string" ? plan.nickname.slice(0, 10) : "",
-        duration: ["3", "5", "10"].includes(plan.duration) ? plan.duration : "5",
+        duration: ["3", "6", "12"].includes(plan.duration) ? plan.duration : "6",
         qna: plan.qna === true,
         qnaCount: ["1", "2", "3"].includes(plan.qnaCount) ? plan.qnaCount : "2",
         cancelled: plan.cancelled === true,
@@ -77,7 +77,7 @@ function showStep(number) {
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   document.querySelector("#planner").scrollIntoView({ block: "start", behavior: "smooth" });
-  if (number <=3) SaveDraft();
+  if (number <=3) saveDraft();
 }
 
 function updateTitleExperience() {
@@ -98,14 +98,14 @@ function updateTitleExperience() {
 function validateTitle() {
   const title = titleInput.value.trim();
   if (!title) {
-    titleError.textContent = "발표 제목을 입력해 주세요.";
+    titleError.textContent = "문의 제목을 입력해 주세요.";
       titleInput.setAttribute("aria-invalid", "true");
     updateTitleExperience();
     titleInput.focus();
     return false;
   }
   if(title.length < 2) {
-    titleError.textContent = "발표 제목은 2자 이상 입력해 주세요.";
+    titleError.textContent = "문의 제목은 2자 이상 입력해 주세요.";
     titleInput.setAttribute("aria-invalid", "true");
     updateTitleExperience();
     titleInput.focus();
@@ -139,7 +139,7 @@ function getDraftValues() {
 }
 
 function hasDraftInput(draft) {
-  return Boolean(draft.title || draft.nickname || draft.duration !== "5" || draft.qna);
+  return Boolean(draft.title || draft.nickname || draft.duration !== "6" || draft.qna);
 }
 
 function saveDraft() {
@@ -186,9 +186,9 @@ function restoreDraft() {
   nicknameCount.textContent =
     nicknameInput.value.length + " / 10자";
 
-  const duration = ["3", "5", "10"]
+  const duration = ["3", "6", "12"]
     .includes(draft.duration)
-    ? draft.duration : "5";
+    ? draft.duration : "6";
     form.elements.namedItem("duration").value = duration;
   qnaOption.checked = draft.qna === true;
   const count = ["1", "2", "3"]
@@ -204,7 +204,8 @@ function restoreDraft() {
   if (step === 3) updateSummary();
   showStep(step);
   draftStatus.textContent =
-    `작성 내용을 불러왔어요. ${step}단계부터 이어서 작성하세요.`;
+    `작성 내용을 불러왔어요. ${step}단계부터 이어서 작성하세요.
+    처음부터 입력해도 기존 신청 내역은 유지됩니다.`;
     draftDiscard.hidden = false;
 }
 restoreDraft();
@@ -229,14 +230,22 @@ draftDiscard.addEventListener("click", () => {
 });
 
 function qnaText(plan) {
-  return plan.qna ? `질문 ${plan.qnaCount}개 포함` : "포함 안 함";
+  const options = {
+    "1": "방 하나 청소",
+    "2": "여러 개의 방 청소",
+    "3": "집 전체 청소"
+  };
+
+  return plan.qna
+    ? options[plan.qnaCount]
+    : "추가 문의 없음";
 }
 
 function updateSummary() {
   const values = getFormValues();
   document.querySelector("#summary-title").textContent = values.title;
   document.querySelector("#summary-nickname").textContent = values.nickname || "입력 안 함";
-  document.querySelector("#summary-duration").textContent = `${values.duration}분`;
+  document.querySelector("#summary-duration").textContent = `${values.duration}시간`;
   document.querySelector("#summary-qna").textContent = qnaText(values);
 }
 
@@ -245,7 +254,7 @@ function setSubmitState(state, message) {
   form.setAttribute("aria-busy", String(isSubmitting));
 saveButton.disabled = isSubmitting;
   draftDiscard.disabled = isSubmitting;
-  saveButton.textContent = isSubmitting ? "저장하는 중..." : "계획 저장하기";
+  saveButton.textContent = isSubmitting ? "저장하는 중..." : "저장하기";
   submitStatus.textContent = message;
   submitStatus.classList.toggle("is-success", state === "success");
   submitStatus.classList.toggle("has-error", state === "error");  
@@ -447,7 +456,7 @@ function createPlanCard(plan) {
     createText(
       "p",
       "plan-meta",
-      plan.duration + "분 청소 · " + qnaText(plan)
+      plan.duration + "시간 이용 · " + qnaText(plan)
     ));
 
   const actions = document.createElement("div");
@@ -497,7 +506,7 @@ function renderPlans() {
       ? "다른 상태를 선택해 보세요."
       : "첫 신청을 접수하면 이곳에서 다시 볼 수 있습니다.";
     emptyAction.hidden = false;
-    emptyAction.textContent = filtered ? "전체 보기" : "계획 만들러 가기";
+    emptyAction.textContent = filtered ? "전체 보기" : "서비스 신청하기";
     emptyAction.href = filtered ? "#archive":"#planner"
   }
 
@@ -549,7 +558,7 @@ planList.addEventListener("click", (event) => {
     document.querySelector("#dialog-title").textContent = plan.title;
     document.querySelector("#dialog-status").textContent = plan.cancelled ? "취소된 내역입니다." : "저장된 내역입니다.";
     document.querySelector("#dialog-nickname").textContent = plan.nickname || "입력 안 함";
-    document.querySelector("#dialog-duration").textContent = `${plan.duration}분`;
+    document.querySelector("#dialog-duration").textContent = `${plan.duration}시간`;
     document.querySelector("#dialog-qna").textContent = qnaText(plan);
     planDialog.showModal();
     return;
@@ -561,7 +570,7 @@ planList.addEventListener("click", (event) => {
   const persisted = savePlans();
   renderPlans();
   archiveStatus.textContent = persisted
-    ? `‘${plan.title}’ 계획을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
+    ? `‘${plan.title}’ 신청을 ${wasCancelled ? "다시 사용할 수 있습니다" : "취소했습니다"}.`
     : "상태를 현재 화면에서 바꿨지만, 브라우저 저장 공간을 사용할 수 없어 새로고침하면 사라질 수 있습니다.";
   const nextButton = [...planList.querySelectorAll('button[data-action="toggle"]')].find((item) => item.dataset.id === plan.id);
   const selectedFilter = document.querySelector(
